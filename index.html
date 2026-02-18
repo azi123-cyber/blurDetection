@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FocusGuard Pro — Proctoring System</title>
+  <meta name="description" content="Professional focus monitoring and proctoring system." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Overlay saat violation -->
+  <div id="violation-overlay" class="violation-overlay hidden">
+    <div class="violation-content">
+      <div class="violation-icon">⚠️</div>
+      <h2 id="violation-title">PELANGGARAN TERDETEKSI</h2>
+      <p id="violation-desc">Aktivitas mencurigakan terdeteksi.</p>
+      <button id="violation-dismiss" onclick="dismissViolation()">Saya Mengerti</button>
+    </div>
+  </div>
+
+  <!-- Header -->
+  <header class="header">
+    <div class="header-inner">
+      <div class="logo">
+        <div class="logo-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <span class="logo-text">FocusGuard <span class="logo-pro">PRO</span></span>
+      </div>
+      <div class="header-status">
+        <div id="status-indicator" class="status-dot active"></div>
+        <span id="status-text" class="status-label">MONITORING AKTIF</span>
+      </div>
+      <div class="header-timer">
+        <span class="timer-label">Session</span>
+        <span id="session-timer" class="timer-value">00:00:00</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="main">
+    <!-- Stats Row -->
+    <section class="stats-row">
+      <div class="stat-card" id="stat-violations">
+        <div class="stat-icon critical">🚨</div>
+        <div class="stat-info">
+          <span class="stat-value" id="count-violations">0</span>
+          <span class="stat-label">Total Pelanggaran</span>
+        </div>
+      </div>
+      <div class="stat-card" id="stat-tabswitch">
+        <div class="stat-icon warning">📋</div>
+        <div class="stat-info">
+          <span class="stat-value" id="count-tabswitch">0</span>
+          <span class="stat-label">Tab Switch</span>
+        </div>
+      </div>
+      <div class="stat-card" id="stat-devtools">
+        <div class="stat-icon danger">🔧</div>
+        <div class="stat-info">
+          <span class="stat-value" id="count-devtools">0</span>
+          <span class="stat-label">DevTools</span>
+        </div>
+      </div>
+      <div class="stat-card" id="stat-mouse">
+        <div class="stat-icon info">🖱️</div>
+        <div class="stat-info">
+          <span class="stat-value" id="count-mouse">0</span>
+          <span class="stat-label">Mouse Keluar</span>
+        </div>
+      </div>
+      <div class="stat-card" id="stat-keys">
+        <div class="stat-icon warning">⌨️</div>
+        <div class="stat-info">
+          <span class="stat-value" id="count-keys">0</span>
+          <span class="stat-label">Shortcut Terlarang</span>
+        </div>
+      </div>
+      <div class="stat-card" id="stat-integrity">
+        <div class="stat-icon danger">🛡️</div>
+        <div class="stat-info">
+          <span class="stat-value" id="count-integrity">0</span>
+          <span class="stat-label">Bypass Attempt</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Content Grid -->
+    <section class="content-grid">
+      <!-- Event Log -->
+      <div class="panel log-panel">
+        <div class="panel-header">
+          <h2 class="panel-title">
+            <span class="panel-icon">📋</span>
+            Event Log Real-Time
+          </h2>
+          <div class="panel-actions">
+            <button class="btn-ghost" onclick="clearLog()">Clear</button>
+            <button class="btn-ghost" onclick="exportLog()">Export</button>
+          </div>
+        </div>
+        <div class="log-container" id="event-log">
+          <div class="log-empty">
+            <div class="log-empty-icon">👁️</div>
+            <p>Sistem monitoring aktif.<br/>Semua aktivitas akan tercatat di sini.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Panel -->
+      <div class="right-panels">
+        <!-- Detection Status -->
+        <div class="panel detection-panel">
+          <div class="panel-header">
+            <h2 class="panel-title">
+              <span class="panel-icon">🔍</span>
+              Status Deteksi
+            </h2>
+          </div>
+          <div class="detection-list" id="detection-list">
+            <div class="detection-item" id="det-visibility">
+              <div class="det-dot active"></div>
+              <span class="det-name">Page Visibility</span>
+              <span class="det-status">AKTIF</span>
+            </div>
+            <div class="detection-item" id="det-blur">
+              <div class="det-dot active"></div>
+              <span class="det-name">Window Focus</span>
+              <span class="det-status">AKTIF</span>
+            </div>
+            <div class="detection-item" id="det-devtools">
+              <div class="det-dot active"></div>
+              <span class="det-name">DevTools Monitor</span>
+              <span class="det-status">AKTIF</span>
+            </div>
+            <div class="detection-item" id="det-keyboard">
+              <div class="det-dot active"></div>
+              <span class="det-name">Keyboard Guard</span>
+              <span class="det-status">AKTIF</span>
+            </div>
+            <div class="detection-item" id="det-mouse">
+              <div class="det-dot active"></div>
+              <span class="det-name">Mouse Tracker</span>
+              <span class="det-status">AKTIF</span>
+            </div>
+            <div class="detection-item" id="det-context">
+              <div class="det-dot active"></div>
+              <span class="det-name">Context Menu Block</span>
+              <span class="det-status">AKTIF</span>
+            </div>
+            <div class="detection-item" id="det-print">
+              <div class="det-dot active"></div>
+              <span class="det-name">Print Guard</span>
+              <span class="det-status">AKTIF</span>
+            </div>
+            <div class="detection-item" id="det-extension">
+              <div class="det-dot active"></div>
+              <span class="det-name">Extension Detector</span>
+              <span class="det-status">AKTIF</span>
+            </div>
+            <div class="detection-item" id="det-integrity">
+              <div class="det-dot active"></div>
+              <span class="det-name">Integrity Heartbeat</span>
+              <span class="det-status">AKTIF</span>
+            </div>
+            <div class="detection-item" id="det-network">
+              <div class="det-dot active"></div>
+              <span class="det-name">Network Monitor</span>
+              <span class="det-status">AKTIF</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Last Event -->
+        <div class="panel last-event-panel">
+          <div class="panel-header">
+            <h2 class="panel-title">
+              <span class="panel-icon">⚡</span>
+              Event Terakhir
+            </h2>
+          </div>
+          <div id="last-event-display" class="last-event-empty">
+            <p>Belum ada event terdeteksi</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="footer-inner">
+      <span>FocusGuard Pro v2.0 — Professional Proctoring System</span>
+      <span id="integrity-badge" class="integrity-badge ok">🛡️ INTEGRITY OK</span>
+    </div>
+  </footer>
+
+  <!-- Scripts — order matters -->
+  <script src="anti-bypass.js"></script>
+  <script src="focus-guard.js"></script>
+  <script src="dashboard.js"></script>
+</body>
+</html>
